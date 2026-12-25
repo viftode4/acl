@@ -14,7 +14,12 @@ jobs:
       - name: Build acl with ASan and UBSan
         run: |
           sudo apt-get update -y && sudo apt-get install -y clang zlib1g-dev
-          make -j"$(nproc)" ENV_CC="clang -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined" ENV_AR=ar ENV_RANLIB=ranlib \
+          # Build only the three libraries. The root default target also links app/ daemons,
+          # which do not get the sanitizer flags and fail to link (run 51706500972).
+          SAN="clang -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined"
+          { (cd lib_acl && make -j"$(nproc)" ENV_CC="$SAN" ENV_AR=ar ENV_RANLIB=ranlib) &&
+            (cd lib_protocol && make -j"$(nproc)" ENV_CC="$SAN" ENV_AR=ar ENV_RANLIB=ranlib) &&
+            (cd lib_acl_cpp && make -j"$(nproc)" ENV_CC="$SAN" ENV_AR=ar ENV_RANLIB=ranlib); } \
             > build.log 2>&1 || { tail -80 build.log; exit 1; }
           ls lib_acl/lib lib_protocol/lib lib_acl_cpp/lib
       - name: Build the libFuzzer target
