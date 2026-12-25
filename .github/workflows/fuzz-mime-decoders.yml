@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p corpus crash
           timeout "${{ github.event.inputs.seconds }}" ./rfc2047_fuzz corpus \
-            -artifact_prefix=crash/ -max_total_time="${{ github.event.inputs.seconds }}" \
+            -dict=fuzz/rfc2047/rfc2047.dict -artifact_prefix=crash/ -max_total_time="${{ github.event.inputs.seconds }}" \
             > fuzz.log 2>&1 || true
           tail -30 fuzz.log
           if grep -q 'ERROR: \|runtime error' fuzz.log; then echo "REPORT FOUND"; fi
