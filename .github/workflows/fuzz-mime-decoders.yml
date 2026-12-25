@@ -27,12 +27,12 @@ jobs:
         run: |
           clang++ -g -O1 -std=c++11 -fsanitize=fuzzer,address,undefined \
             -I lib_acl_cpp/include -I lib_acl/include -I lib_protocol/include \
-            fuzz/mime_decoders/mime_decoders_fuzz.cpp \
-            lib_acl_cpp/lib/libacl_cpp.a lib_protocol/lib/libprotocol.a lib_acl/lib/libacl.a -lpthread -lz -ldl -o mime_decoders_fuzz
+            fuzz/rfc2047/rfc2047_fuzz.cpp \
+            lib_acl_cpp/lib/libacl_cpp.a lib_protocol/lib/libprotocol.a lib_acl/lib/libacl.a -lpthread -lz -ldl -o rfc2047_fuzz
       - name: Fuzz
         run: |
           mkdir -p corpus crash
-          timeout "${{ github.event.inputs.seconds }}" ./mime_decoders_fuzz corpus \
+          timeout "${{ github.event.inputs.seconds }}" ./rfc2047_fuzz corpus \
             -artifact_prefix=crash/ -max_total_time="${{ github.event.inputs.seconds }}" \
             > fuzz.log 2>&1 || true
           tail -30 fuzz.log
