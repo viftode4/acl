@@ -16,7 +16,8 @@ jobs:
           sudo apt-get update -y && sudo apt-get install -y clang zlib1g-dev
           # Build only the three libraries. The root default target also links app/ daemons,
           # which do not get the sanitizer flags and fail to link (run 51706500972).
-          SAN="clang -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined"
+          # fuzzer-no-link adds coverage hooks to the libraries; without it libFuzzer only sees the harness (cov stuck at 12 in run 51707315292).
+          SAN="clang -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined,fuzzer-no-link -fno-sanitize-recover=undefined"
           { (cd lib_acl && make -j"$(nproc)" ENV_CC="$SAN" ENV_AR=ar ENV_RANLIB=ranlib) &&
             (cd lib_protocol && make -j"$(nproc)" ENV_CC="$SAN" ENV_AR=ar ENV_RANLIB=ranlib) &&
             (cd lib_acl_cpp && make -j"$(nproc)" ENV_CC="$SAN" ENV_AR=ar ENV_RANLIB=ranlib); } \
